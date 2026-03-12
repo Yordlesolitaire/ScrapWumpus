@@ -12,24 +12,22 @@ for json_file in glob.glob(f"{input_folder}/*.json"):
     out_path = f"{output_folder}/{name}.gif"
     try:
         anim = LottieAnimation.from_file(json_file)
-        width, height = anim.lottie_animation_get_size()
         total_frames = anim.lottie_animation_get_totalframe()
         fps = anim.lottie_animation_get_framerate()
-        duration = int(1000 / fps)
+        duration = int(1000 / fps / 1.5)
 
         frames = []
         for i in range(total_frames):
-            frame = anim.lottie_animation_render(i, (width, height))
-            img = Image.fromarray(frame).convert("RGBA")
-            frames.append(img)
+            img = anim.render_pillow_frame(i)
+            frames.append(img.convert("RGBA"))
 
         frames[0].save(
-            out_path,
+            out_path.replace(".gif", ".webp"),
             save_all=True,
             append_images=frames[1:],
             loop=0,
-            duration=duration,
-            disposal=2
+            duration=16,
+            format="WEBP"
         )
         print(f"✅ {name}.gif ({total_frames} frames)")
         anim.lottie_animation_destroy()
